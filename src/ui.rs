@@ -522,7 +522,7 @@ pub fn build_ui(app: &gtk4::Application) {
 
     let speed_btn = gtk4::Button::with_label("1.0×");
     speed_btn.add_css_class("player-btn");
-    speed_btn.set_tooltip_text(Some("Kecepatan Putar"));
+    speed_btn.set_tooltip_text(Some("Pilih Kecepatan Putar"));
 
     let sub_btn = gtk4::Button::with_label("Sub");
     sub_btn.add_css_class("player-btn");
@@ -1100,29 +1100,53 @@ pub fn build_ui(app: &gtk4::Application) {
         });
     }
     {
-        let ui_c = ui.clone();
-        let st_c = state.clone();
-        ui.speed_btn.connect_clicked(move |_| {
-            let next_speed = {
-                let mut st = st_c.borrow_mut();
-                st.playback_speed = match st.playback_speed {
-                    s if (s - 1.0).abs() < 0.05 => 1.25,
-                    s if (s - 1.25).abs() < 0.05 => 1.5,
-                    s if (s - 1.5).abs() < 0.05 => 2.0,
-                    s if (s - 2.0).abs() < 0.05 => 0.75,
-                    _ => 1.0,
+        let speed_popover = gtk4::Popover::new();
+        speed_popover.set_parent(&ui.speed_btn);
+        let speed_list = gtk4::Box::new(gtk4::Orientation::Vertical, 4);
+        speed_list.set_margin_top(6);
+        speed_list.set_margin_bottom(6);
+        speed_list.set_margin_start(6);
+        speed_list.set_margin_end(6);
+
+        let speeds: &[(f64, &str)] = &[
+            (0.5, "0.5×"),
+            (0.75, "0.75×"),
+            (1.0, "1.0× (Normal)"),
+            (1.25, "1.25×"),
+            (1.5, "1.5×"),
+            (1.75, "1.75×"),
+            (2.0, "2.0×"),
+        ];
+
+        for &(spd, label) in speeds {
+            let opt_btn = gtk4::Button::with_label(label);
+            opt_btn.add_css_class("back-btn");
+            let pop_c = speed_popover.clone();
+            let ui_c = ui.clone();
+            let st_c = state.clone();
+            opt_btn.connect_clicked(move |_| {
+                pop_c.popdown();
+                st_c.borrow_mut().playback_speed = spd;
+                ui_c.player.set_speed(spd);
+                let short_lbl = if (spd - 1.0).abs() < 0.01 {
+                    "1.0×".to_string()
+                } else {
+                    format!("{spd}×")
                 };
-                st.playback_speed
-            };
-            ui_c.player.set_speed(next_speed);
-            ui_c.speed_btn.set_label(&format!("{next_speed:.2}×")
-                .replace(".00×", ".0×")
-                .replace(".50×", ".5×"));
-            if (next_speed - 1.0).abs() > 0.05 {
-                ui_c.speed_btn.add_css_class("active-toggle");
-            } else {
-                ui_c.speed_btn.remove_css_class("active-toggle");
-            }
+                ui_c.speed_btn.set_label(&short_lbl);
+                if (spd - 1.0).abs() > 0.05 {
+                    ui_c.speed_btn.add_css_class("active-toggle");
+                } else {
+                    ui_c.speed_btn.remove_css_class("active-toggle");
+                }
+            });
+            speed_list.append(&opt_btn);
+        }
+        speed_popover.set_child(Some(&speed_list));
+
+        let pop_open = speed_popover.clone();
+        ui.speed_btn.connect_clicked(move |_| {
+            pop_open.popup();
         });
     }
     {
