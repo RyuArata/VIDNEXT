@@ -2,7 +2,36 @@ pub const APP_CSS: &str = r#"
 window, .app-root {
     background-color: #0D0D10;
     color: #F4F4F6;
-    font-family: "Inter", "Cantarell", "Sans", sans-serif;
+    font-family: "Inter", "Cantarell", "Segoe UI", "Sans", sans-serif;
+}
+
+headerbar {
+    background-color: #0D0D10;
+    background-image: none;
+    color: #F4F4F6;
+    border-bottom: 1px solid #1E1A20;
+    box-shadow: none;
+    min-height: 36px;
+}
+
+headerbar windowcontrols button {
+    color: #E4E4EA;
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    border-radius: 6px;
+    min-width: 28px;
+    min-height: 28px;
+}
+
+headerbar windowcontrols button:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+headerbar windowcontrols button.close:hover {
+    background-color: #C82333;
+    color: #FFFFFF;
 }
 
 /* Top Crimson/Maroon Header */
@@ -16,6 +45,7 @@ window, .app-root {
 
 .hamburger-btn {
     background-color: #FFFFFF;
+    background-image: none;
     border: 1.5px solid #FFFFFF;
     border-radius: 10px;
     color: #6B1020;
@@ -84,6 +114,7 @@ window, .app-root {
 /* Header Action Buttons */
 .header-action-btn {
     background-color: #FFFFFF;
+    background-image: none;
     border: 1.5px solid #FFFFFF;
     border-radius: 10px;
     color: #6B1020;
@@ -120,6 +151,7 @@ window, .app-root {
 
 .back-btn {
     background-color: #1A171C;
+    background-image: none;
     border: 1px solid #352128;
     border-radius: 10px;
     color: #F4F4F6;
@@ -151,8 +183,10 @@ window, .app-root {
 
 /* Grid Cards (Folder & Video) */
 .media-card {
-    background-color: transparent;
-    border: 1px solid transparent;
+    background-color: #121216;
+    background-image: none;
+    border: 1px solid #22222B;
+    box-shadow: none;
     border-radius: 14px;
     padding: 8px;
     opacity: 1;
@@ -270,6 +304,8 @@ window, .app-root {
 
 .drawer-nav-btn {
     background: transparent;
+    background-image: none;
+    box-shadow: none;
     border: 1px solid transparent;
     border-radius: 10px;
     color: #EADEE1;
@@ -319,6 +355,8 @@ window, .app-root {
 
 .danger-outline-btn {
     background: transparent;
+    background-image: none;
+    box-shadow: none;
     border: 1px solid rgba(220, 53, 69, 0.55);
     color: #FF7B89;
     border-radius: 8px;
@@ -327,6 +365,11 @@ window, .app-root {
 
 .danger-outline-btn:hover {
     background-color: rgba(220, 53, 69, 0.18);
+}
+
+switch:checked {
+    background-color: #C82333;
+    background-image: none;
 }
 
 /* Watch / Video Player View */
@@ -342,8 +385,10 @@ window, .app-root {
 }
 
 .player-btn {
-    background-color: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background-color: rgba(20, 16, 20, 0.78);
+    background-image: none;
+    box-shadow: none;
+    border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 10px;
     color: #FFFFFF;
     min-width: 38px;
@@ -378,6 +423,8 @@ window, .app-root {
 /* Right-side Playlist Items in Watch View */
 .playlist-item {
     background-color: #141418;
+    background-image: none;
+    box-shadow: none;
     border: 1px solid #24242D;
     border-radius: 12px;
     padding: 8px;
