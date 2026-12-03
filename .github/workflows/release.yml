@@ -22,15 +22,15 @@ jobs:
       - name: Setup MSYS2 with GTK4, libmpv, FFmpeg, and Rust
         uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: true
           install: >-
-            mingw-w64-x86_64-rust
-            mingw-w64-x86_64-pkgconf
-            mingw-w64-x86_64-gtk4
-            mingw-w64-x86_64-mpv
-            mingw-w64-x86_64-ffmpeg
-            mingw-w64-x86_64-ntldd
+            mingw-w64-ucrt-x86_64-rust
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-gtk4
+            mingw-w64-ucrt-x86_64-mpv
+            mingw-w64-ucrt-x86_64-ffmpeg
+            mingw-w64-ucrt-x86_64-ntldd
 
       - name: Build release binary
         run: |
@@ -42,22 +42,22 @@ jobs:
           cp target/release/vidnext.exe dist/VIDNEXT-windows/
           cp scripts/install.ps1 scripts/uninstall.ps1 dist/VIDNEXT-windows/scripts/
           cp assets/vidnext-icon.svg dist/VIDNEXT-windows/assets/
-          cp /mingw64/bin/ffmpeg.exe dist/VIDNEXT-windows/
+          cp /ucrt64/bin/ffmpeg.exe dist/VIDNEXT-windows/
 
-          # Copy required MinGW runtime DLLs for vidnext.exe and ffmpeg.exe
-          ntldd -R target/release/vidnext.exe /mingw64/bin/ffmpeg.exe \
-            | grep -o '/mingw64/bin/[^ ]*\.dll' \
+          # Copy required UCRT64 runtime DLLs for vidnext.exe and ffmpeg.exe
+          ntldd -R target/release/vidnext.exe /ucrt64/bin/ffmpeg.exe \
+            | grep -o '/ucrt64/bin/[^ ]*\.dll' \
             | sort -u \
             | xargs -r -I{} cp {} dist/VIDNEXT-windows/
 
           # Copy GTK4 gdk-pixbuf loaders & schemas if present
-          if [ -d /mingw64/lib/gdk-pixbuf-2.0 ]; then
+          if [ -d /ucrt64/lib/gdk-pixbuf-2.0 ]; then
             mkdir -p dist/VIDNEXT-windows/lib
-            cp -r /mingw64/lib/gdk-pixbuf-2.0 dist/VIDNEXT-windows/lib/
+            cp -r /ucrt64/lib/gdk-pixbuf-2.0 dist/VIDNEXT-windows/lib/
           fi
-          if [ -d /mingw64/share/glib-2.0/schemas ]; then
+          if [ -d /ucrt64/share/glib-2.0/schemas ]; then
             mkdir -p dist/VIDNEXT-windows/share/glib-2.0
-            cp -r /mingw64/share/glib-2.0/schemas dist/VIDNEXT-windows/share/glib-2.0/
+            cp -r /ucrt64/share/glib-2.0/schemas dist/VIDNEXT-windows/share/glib-2.0/
           fi
 
       - name: Create Windows ZIP archive
