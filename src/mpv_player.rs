@@ -62,10 +62,15 @@ extern "C" {
     fn dlsym(handle: *mut c_void, symbol: *const c_char) -> *mut c_void;
 }
 
+#[cfg(target_os = "windows")]
+extern "C" {
+    fn setlocale(category: c_int, locale: *const c_char) -> *mut c_char;
+}
+
 #[cfg(target_os = "linux")]
 const LC_NUMERIC: c_int = 1;
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "windows"))]
 const LC_NUMERIC: c_int = 4;
 
 #[link(name = "mpv")]
@@ -170,11 +175,8 @@ pub struct MpvPlayer {
 impl MpvPlayer {
     pub fn new() -> Self {
         let handle = unsafe {
-            #[cfg(any(target_os = "linux", target_os = "macos"))]
-            {
-                let c_locale = CString::new("C").unwrap();
-                setlocale(LC_NUMERIC, c_locale.as_ptr());
-            }
+            let c_locale = CString::new("C").unwrap();
+            setlocale(LC_NUMERIC, c_locale.as_ptr());
 
             let h = mpv_create();
             assert!(!h.is_null(), "Failed to create mpv handle");
