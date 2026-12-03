@@ -17,12 +17,7 @@ Pemutar video offline desktop yang ringan dan modern, dibangun menggunakan **Rus
 
 1. Buka halaman **[Releases](https://github.com/RyuArata/VIDNEXT/releases/latest)** di repository ini.
 2. Di bagian **Assets**, download paket sesuai OS *(bukan `Source code`)*:
-   - **Windows (Paling Mudah — Installer `.exe`)**: download **`VIDNEXT-Setup-x86_64.exe`**, lalu **klik dua kali** untuk install langsung lewat wizard Windows (tanpa terminal; tersedia opsi buat shortcut Desktop & terdaftar di *Installed Apps*).
-   - **Windows (Portable / PowerShell ZIP)**: download **`VIDNEXT-windows-x86_64.zip`** → ekstrak → jalankan PowerShell:
-     ```powershell
-     powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1
-     ```
-     *(Semua DLL GTK4, libmpv, dan FFmpeg sudah termasuk di dalam kedua paket.)*
+   - **Windows**: download **`VIDNEXT-Setup-x86_64.exe`**, lalu **klik dua kali** untuk install langsung lewat wizard Windows (tanpa terminal, sudah termasuk semua DLL GTK4, libmpv, dan FFmpeg, ada opsi shortcut Desktop, serta terdaftar di *Installed Apps*).
    - **Linux**: download **`VIDNEXT-linux-x86_64.tar.gz`** → ekstrak → jalankan:
      ```bash
      chmod +x scripts/install.sh scripts/uninstall.sh
