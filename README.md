@@ -13,7 +13,18 @@ Pemutar video offline desktop yang ringan dan modern, dibangun menggunakan **Rus
 - **Simpan Progres Tontonan**: Otomatis menyimpan menit terakhir, menampilkan pilihan **Lanjutkan** atau **Mulai dari Awal**, badge **`✓ Selesai`**, serta klik kanan kartu video untuk tandai selesai / reset progres manual.
 - **Pengaturan Tersimpan**: Atur folder sumber, lompatan seek, langkah volume, animasi, dan auto-play yang tersimpan otomatis.
 
-## Dependensi Sistem
+## Instalasi Mudah (Tanpa Install Rust)
+
+1. Buka halaman **Releases** di GitHub repo ini.
+2. Download paket sesuai OS:
+   - **Windows**: `VIDNEXT-windows-x86_64.zip` → ekstrak, lalu klik kanan `scripts\install.ps1` → **Run with PowerShell** (atau jalankan `powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1`).
+   - **Linux**: `VIDNEXT-linux-x86_64.tar.gz` → ekstrak, lalu jalankan `./scripts/install.sh` (pastikan `gtk4`, `mpv`, dan `ffmpeg` sudah terpasang di sistem).
+
+---
+
+## Build & Install dari Source
+
+### Dependensi Sistem
 
 - **Rust & Cargo** (`rustc`, `cargo`)
 - **GTK4** development library (`gtk4`)
@@ -41,7 +52,7 @@ brew install rust gtk4 mpv ffmpeg pkg-config
 ### Linux & macOS
 
 ```bash
-git clone <url-repo-kamu>
+git clone https://github.com/RyuArata/VIDNEXT.git
 cd VIDNEXT
 chmod +x scripts/install.sh scripts/uninstall.sh
 ./scripts/install.sh
@@ -52,7 +63,7 @@ chmod +x scripts/install.sh scripts/uninstall.sh
 Pastikan `gtk4`, `libmpv`, `ffmpeg`, dan `Rust` sudah terpasang (mis. via MSYS2/gvsbuild + `PKG_CONFIG_PATH`), lalu jalankan:
 
 ```powershell
-git clone <url-repo-kamu>
+git clone https://github.com/RyuArata/VIDNEXT.git
 cd VIDNEXT
 powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1
 ```

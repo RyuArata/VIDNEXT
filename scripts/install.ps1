@@ -17,24 +17,44 @@ Write-Host "=========================================="
 Write-Host "   Installer $AppName (Windows)"
 Write-Host "=========================================="
 
-# Check Rust & FFmpeg
-foreach ($cmd in @("cargo", "rustc", "ffmpeg")) {
-    if (-not (Get-Command $cmd -ErrorAction SilentlyContinue)) {
-        Write-Error "Dependensi '$cmd' tidak ditemukan di PATH. Pastikan Rust, GTK4, libmpv, dan FFmpeg sudah terpasang."
-        exit 1
-    }
-}
+$PrebuiltBin = Join-Path $RepoRoot $BinName
+$TargetReleaseBin = Join-Path $RepoRoot "target\release\$BinName"
+$SourceBin = $null
 
-Write-Host "[1/3] Membangun binary release $AppName..."
-Push-Location $RepoRoot
-cargo build --release
-Pop-Location
+if (Test-Path $PrebuiltBin) {
+    Write-Host "[1/3] Paket pre-built terdeteksi (tidak perlu install Rust)."
+    $SourceBin = $PrebuiltBin
+} elseif (Test-Path $TargetReleaseBin) {
+    Write-Host "[1/3] Binary release lokal terdeteksi."
+    $SourceBin = $TargetReleaseBin
+} else {
+    foreach ($cmd in @("cargo", "rustc", "ffmpeg")) {
+        if (-not (Get-Command $cmd -ErrorAction SilentlyContinue)) {
+            Write-Error "Dependensi '$cmd' tidak ditemukan. Download paket ZIP siap pakai dari GitHub Releases agar tidak perlu install Rust."
+            exit 1
+        }
+    }
+    Write-Host "[1/3] Membangun binary release $AppName..."
+    Push-Location $RepoRoot
+    cargo build --release
+    Pop-Location
+    $SourceBin = $TargetReleaseBin
+}
 
 Write-Host "[2/3] Memasang $AppName ke $InstallDir..."
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
-Copy-Item (Join-Path $RepoRoot "target\release\$BinName") (Join-Path $InstallDir $BinName) -Force
+
+# If installing from a bundled release ZIP, copy all bundled DLLs & assets
+if (Test-Path $PrebuiltBin) {
+    Get-ChildItem -Path $RepoRoot -Exclude "scripts" | Copy-Item -Destination $InstallDir -Recurse -Force
+} else {
+    Copy-Item $SourceBin (Join-Path $InstallDir $BinName) -Force
+}
+
 Copy-Item (Join-Path $ScriptDir "uninstall.ps1") (Join-Path $InstallDir "uninstall.ps1") -Force
-Copy-Item (Join-Path $RepoRoot "assets\vidnext-icon.svg") (Join-Path $InstallDir "vidnext-icon.svg") -Force
+if (Test-Path (Join-Path $RepoRoot "assets\vidnext-icon.svg")) {
+    Copy-Item (Join-Path $RepoRoot "assets\vidnext-icon.svg") (Join-Path $InstallDir "vidnext-icon.svg") -Force
+}
 
 # Add to User PATH if not present
 $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")

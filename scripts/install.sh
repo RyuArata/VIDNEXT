@@ -29,43 +29,51 @@ echo "   Installer ${APP_NAME} (Offline Video Player)"
 echo "=========================================="
 echo ""
 
-# 1. Check required tools
-missing=()
-for cmd in cargo rustc pkg-config ffmpeg; do
-    if ! command -v "$cmd" >/dev/null 2>&1; then
-        missing+=("$cmd")
+# 1. Check for pre-built binary or build from source
+PREBUILT_BIN="${REPO_ROOT}/${BIN_NAME}"
+RELEASE_BIN="${REPO_ROOT}/target/release/${BIN_NAME}"
+
+if [ -f "$PREBUILT_BIN" ]; then
+    echo "[1/4] Binary pre-built terdeteksi (lewati compile Rust)..."
+    SOURCE_BIN="$PREBUILT_BIN"
+else
+    missing=()
+    for cmd in cargo rustc pkg-config ffmpeg; do
+        if ! command -v "$cmd" >/dev/null 2>&1; then
+            missing+=("$cmd")
+        fi
+    done
+
+    if ! pkg-config --exists gtk4 2>/dev/null; then
+        missing+=("gtk4-dev")
     fi
-done
+    if ! pkg-config --exists mpv 2>/dev/null; then
+        missing+=("libmpv-dev")
+    fi
 
-if ! pkg-config --exists gtk4 2>/dev/null; then
-    missing+=("gtk4-dev")
+    if [ ${#missing[@]} -gt 0 ]; then
+        echo "Error: Dependensi berikut belum terpasang: ${missing[*]}"
+        echo ""
+        echo "Contoh perintah install dependensi:"
+        echo "  Arch Linux : sudo pacman -S rust gtk4 mpv ffmpeg pkgconf"
+        echo "  Ubuntu/Deb : sudo apt install cargo rustc libgtk-4-dev libmpv-dev ffmpeg pkg-config"
+        echo "  Fedora     : sudo dnf install rust cargo gtk4-devel mpv-libs-devel ffmpeg pkgconf-pkg-config"
+        echo "  macOS      : brew install rust gtk4 mpv ffmpeg pkg-config"
+        exit 1
+    fi
+
+    echo "[1/4] Membangun binary release ${APP_NAME}..."
+    cd "$REPO_ROOT"
+    cargo build --release
+    SOURCE_BIN="$RELEASE_BIN"
 fi
-if ! pkg-config --exists mpv 2>/dev/null; then
-    missing+=("libmpv-dev")
-fi
 
-if [ ${#missing[@]} -gt 0 ]; then
-    echo "Error: Dependensi berikut belum terpasang: ${missing[*]}"
-    echo ""
-    echo "Contoh perintah install dependensi:"
-    echo "  Arch Linux : sudo pacman -S rust gtk4 mpv ffmpeg pkgconf"
-    echo "  Ubuntu/Deb : sudo apt install cargo rustc libgtk-4-dev libmpv-dev ffmpeg pkg-config"
-    echo "  Fedora     : sudo dnf install rust cargo gtk4-devel mpv-libs-devel ffmpeg pkgconf-pkg-config"
-    echo "  macOS      : brew install rust gtk4 mpv ffmpeg pkg-config"
-    exit 1
-fi
-
-# 2. Build release binary
-echo "[1/4] Membangun binary release ${APP_NAME}..."
-cd "$REPO_ROOT"
-cargo build --release
-
-# 3. Install binary, uninstaller, icons, and desktop entry
+# 2. Install binary, uninstaller, icons, and desktop entry
 echo "[2/4] Memasang aplikasi ke ${LOCAL_BIN} dan menu desktop..."
 mkdir -p "$LOCAL_BIN" "$LOCAL_APPS" "$LOCAL_ICONS"
 
 rm -f "${LOCAL_BIN}/${BIN_NAME}"
-cp "${REPO_ROOT}/target/release/${BIN_NAME}" "${LOCAL_BIN}/${BIN_NAME}"
+cp "$SOURCE_BIN" "${LOCAL_BIN}/${BIN_NAME}"
 chmod +x "${LOCAL_BIN}/${BIN_NAME}"
 
 # Install standalone uninstaller command so app can always be removed cleanly
