@@ -45,12 +45,13 @@ jobs:
           cp /ucrt64/bin/ffmpeg.exe dist/VIDNEXT-windows/
 
           # Copy required UCRT64 runtime DLLs for vidnext.exe and ffmpeg.exe
-          ntldd -R target/release/vidnext.exe /ucrt64/bin/ffmpeg.exe \
-            | grep -o '/ucrt64/bin/[^ ]*\.dll' \
-            | sort -u \
-            | xargs -r -I{} cp {} dist/VIDNEXT-windows/
+          for dll in $(ntldd -R target/release/vidnext.exe /ucrt64/bin/ffmpeg.exe | tr '\\' '/' | grep -ioE '[^/ ]+\.dll' | sort -u); do
+            if [ -f "/ucrt64/bin/$dll" ]; then
+              cp -n "/ucrt64/bin/$dll" dist/VIDNEXT-windows/
+            fi
+          done
 
-          # Copy GTK4 gdk-pixbuf loaders & schemas if present
+          # Copy GTK4 gdk-pixbuf loaders, schemas, and symbolic icons
           if [ -d /ucrt64/lib/gdk-pixbuf-2.0 ]; then
             mkdir -p dist/VIDNEXT-windows/lib
             cp -r /ucrt64/lib/gdk-pixbuf-2.0 dist/VIDNEXT-windows/lib/
@@ -58,6 +59,10 @@ jobs:
           if [ -d /ucrt64/share/glib-2.0/schemas ]; then
             mkdir -p dist/VIDNEXT-windows/share/glib-2.0
             cp -r /ucrt64/share/glib-2.0/schemas dist/VIDNEXT-windows/share/glib-2.0/
+          fi
+          if [ -d /ucrt64/share/icons/Adwaita ]; then
+            mkdir -p dist/VIDNEXT-windows/share/icons
+            cp -r /ucrt64/share/icons/Adwaita dist/VIDNEXT-windows/share/icons/
           fi
 
       - name: Create Windows ZIP archive
