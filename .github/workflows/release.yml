@@ -70,17 +70,35 @@ jobs:
         run: |
           Compress-Archive -Path "dist/VIDNEXT-windows/*" -DestinationPath "VIDNEXT-windows-x86_64.zip" -Force
 
+      - name: Build Windows Setup EXE (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          if (Get-Command magick -ErrorAction SilentlyContinue) {
+            magick -background none "assets/vidnext-icon.svg" -define icon:auto-resize=256,128,64,48,32,16 "assets/vidnext.ico"
+            & $iscc "/DMyAppIcon=..\assets\vidnext.ico" "scripts\vidnext.iss"
+          } else {
+            & $iscc "scripts\vidnext.iss"
+          }
+
       - name: Upload Windows Release Asset
         uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         with:
-          files: VIDNEXT-windows-x86_64.zip
+          files: |
+            VIDNEXT-Setup-x86_64.exe
+            VIDNEXT-windows-x86_64.zip
 
       - name: Upload Windows Artifact
         uses: actions/upload-artifact@v4
         with:
           name: VIDNEXT-windows-x86_64
-          path: VIDNEXT-windows-x86_64.zip
+          path: |
+            VIDNEXT-Setup-x86_64.exe
+            VIDNEXT-windows-x86_64.zip
 
   build-linux:
     runs-on: ubuntu-latest
