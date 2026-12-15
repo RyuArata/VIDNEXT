@@ -78,7 +78,7 @@ impl AppState {
 
 struct UiRefs {
     window: gtk4::ApplicationWindow,
-    header_bar: gtk4::CenterBox,
+    header_revealer: gtk4::Revealer,
     content_stack: gtk4::Stack,
     drawer_layer: gtk4::Overlay,
     drawer_revealer: gtk4::Revealer,
@@ -98,13 +98,14 @@ struct UiRefs {
     settings_status_label: gtk4::Label,
     player: Rc<MpvPlayer>,
     watch_root: gtk4::Box,
-    watch_sidebar: gtk4::Box,
-    watch_info_bar: gtk4::Box,
+    sidebar_revealer: gtk4::Revealer,
+    info_revealer: gtk4::Revealer,
     player_aspect: gtk4::AspectFrame,
+    player_overlay: gtk4::Overlay,
     player_title_label: gtk4::Label,
     player_meta_label: gtk4::Label,
     playlist_box: gtk4::Box,
-    player_controls: gtk4::Box,
+    controls_revealer: gtk4::Revealer,
     play_pause_btn: gtk4::Button,
     seek_scale: gtk4::Scale,
     time_label: gtk4::Label,
@@ -212,7 +213,12 @@ pub fn build_ui(app: &gtk4::Application) {
     add_folder_header_btn.set_valign(gtk4::Align::Center);
     header_bar.set_end_widget(Some(&add_folder_header_btn));
 
-    main_vbox.append(&header_bar);
+    let header_revealer = gtk4::Revealer::new();
+    header_revealer.set_transition_type(gtk4::RevealerTransitionType::SlideDown);
+    header_revealer.set_transition_duration(if state.borrow().config.enable_animations { 240 } else { 0 });
+    header_revealer.set_reveal_child(true);
+    header_revealer.set_child(Some(&header_bar));
+    main_vbox.append(&header_revealer);
 
     // ================= CONTENT STACK =================
     let content_stack = gtk4::Stack::new();
@@ -453,7 +459,7 @@ pub fn build_ui(app: &gtk4::Application) {
     // Auto-play Next Episode Row
     let autoplay_row = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
     autoplay_row.add_css_class("folder-row");
-    let autoplay_lbl = gtk4::Label::new(Some("Putar Otomatis Episode Berikutnya"));
+    let autoplay_lbl = gtk4::Label::new(Some("Putar Otomatis Video Berikutnya"));
     autoplay_lbl.set_hexpand(true);
     autoplay_lbl.set_halign(gtk4::Align::Start);
     let autoplay_switch = gtk4::Switch::new();
@@ -558,7 +564,13 @@ pub fn build_ui(app: &gtk4::Application) {
     controls_row.append(&fullscreen_btn);
     player_controls.append(&controls_row);
 
-    player_overlay.add_overlay(&player_controls);
+    let controls_revealer = gtk4::Revealer::new();
+    controls_revealer.set_transition_type(gtk4::RevealerTransitionType::Crossfade);
+    controls_revealer.set_transition_duration(if state.borrow().config.enable_animations { 180 } else { 0 });
+    controls_revealer.set_valign(gtk4::Align::End);
+    controls_revealer.set_reveal_child(true);
+    controls_revealer.set_child(Some(&player_controls));
+    player_overlay.add_overlay(&controls_revealer);
     player_aspect.set_child(Some(&player_overlay));
     watch_left.append(&player_aspect);
 
@@ -583,7 +595,12 @@ pub fn build_ui(app: &gtk4::Application) {
 
     watch_info_bar.append(&title_vbox);
     watch_info_bar.append(&player_back_btn);
-    watch_left.append(&watch_info_bar);
+    let info_revealer = gtk4::Revealer::new();
+    info_revealer.set_transition_type(gtk4::RevealerTransitionType::SlideUp);
+    info_revealer.set_transition_duration(if state.borrow().config.enable_animations { 240 } else { 0 });
+    info_revealer.set_reveal_child(true);
+    info_revealer.set_child(Some(&watch_info_bar));
+    watch_left.append(&info_revealer);
 
     watch_root.append(&watch_left);
 
@@ -605,7 +622,12 @@ pub fn build_ui(app: &gtk4::Application) {
     playlist_scroll.set_child(Some(&playlist_box));
     watch_sidebar.append(&playlist_scroll);
 
-    watch_root.append(&watch_sidebar);
+    let sidebar_revealer = gtk4::Revealer::new();
+    sidebar_revealer.set_transition_type(gtk4::RevealerTransitionType::SlideLeft);
+    sidebar_revealer.set_transition_duration(if state.borrow().config.enable_animations { 240 } else { 0 });
+    sidebar_revealer.set_reveal_child(true);
+    sidebar_revealer.set_child(Some(&watch_sidebar));
+    watch_root.append(&sidebar_revealer);
     content_stack.add_named(&watch_root, Some("player"));
 
     main_vbox.append(&content_stack);
@@ -713,7 +735,7 @@ pub fn build_ui(app: &gtk4::Application) {
 
     let ui = Rc::new(UiRefs {
         window: window.clone(),
-        header_bar,
+        header_revealer,
         content_stack,
         drawer_layer,
         drawer_revealer,
@@ -733,13 +755,14 @@ pub fn build_ui(app: &gtk4::Application) {
         settings_status_label,
         player,
         watch_root,
-        watch_sidebar,
-        watch_info_bar,
+        sidebar_revealer,
+        info_revealer,
         player_aspect,
+        player_overlay,
         player_title_label,
         player_meta_label,
         playlist_box,
-        player_controls,
+        controls_revealer,
         play_pause_btn,
         seek_scale,
         time_label,
@@ -1001,11 +1024,16 @@ pub fn build_ui(app: &gtk4::Application) {
                 st.config.enable_animations = enabled;
                 let _ = st.config.save();
             }
-            ui_c.content_stack.set_transition_type(if enabled {
+ui_c.content_stack.set_transition_type(if enabled {
                 gtk4::StackTransitionType::Crossfade
             } else {
                 gtk4::StackTransitionType::None
             });
+            let dur = if enabled { 240 } else { 0 };
+            ui_c.header_revealer.set_transition_duration(dur);
+            ui_c.sidebar_revealer.set_transition_duration(dur);
+            ui_c.info_revealer.set_transition_duration(dur);
+            ui_c.controls_revealer.set_transition_duration(if enabled { 180 } else { 0 });
             glib::Propagation::Proceed
         });
     }
@@ -1026,9 +1054,9 @@ pub fn build_ui(app: &gtk4::Application) {
         let motion = gtk4::EventControllerMotion::new();
         motion.connect_motion(move |_, _, _| {
             st_c.borrow_mut().controls_idle_ticks = 0;
-            ui_c.player_controls.set_visible(true);
+            ui_c.controls_revealer.set_reveal_child(true);
         });
-        player_overlay.add_controller(motion);
+        ui.player_overlay.add_controller(motion);
     }
 
     // Click on video area to pause/play
@@ -1038,7 +1066,7 @@ pub fn build_ui(app: &gtk4::Application) {
         let video_click = gtk4::GestureClick::new();
         video_click.connect_released(move |_, _, _, _| {
             st_c.borrow_mut().controls_idle_ticks = 0;
-            ui_c.player_controls.set_visible(true);
+            ui_c.controls_revealer.set_reveal_child(true);
             ui_c.player.toggle_pause();
             update_play_pause_icon(&ui_c);
         });
@@ -1183,6 +1211,94 @@ pub fn build_ui(app: &gtk4::Application) {
         let st_c = state.clone();
         ui.fullscreen_btn.connect_clicked(move |_| {
             toggle_fullscreen(&ui_c, &st_c);
+        });
+    }
+
+    // Sinkronisasi Fullscreen / Unfullscreen (navbar hanya disembunyikan saat di Player)
+    {
+        let ui_c = ui.clone();
+        let st_c = state.clone();
+        window.connect_fullscreened_notify(move |win| {
+            let is_fs = win.is_fullscreen();
+            let (is_player, animate, should_maximize) = {
+                let mut st = st_c.borrow_mut();
+                st.is_fullscreen = is_fs;
+                (
+                    st.active_page == ActivePage::Player,
+                    st.config.enable_animations,
+                    st.was_maximized_before_fs,
+                )
+            };
+
+            let hide_chrome = is_fs && is_player;
+            ui_c.header_revealer.set_transition_duration(0);
+            ui_c.sidebar_revealer.set_transition_duration(0);
+            ui_c.info_revealer.set_transition_duration(0);
+
+            ui_c.header_revealer.set_reveal_child(!hide_chrome);
+            ui_c.sidebar_revealer.set_reveal_child(!hide_chrome);
+            ui_c.info_revealer.set_reveal_child(!hide_chrome);
+
+            if animate && is_player {
+                ui_c.player_overlay.add_css_class("fs-fade");
+                let ov_weak = ui_c.player_overlay.downgrade();
+                glib::timeout_add_local_once(std::time::Duration::from_millis(45), move || {
+                    if let Some(ov) = ov_weak.upgrade() {
+                        ov.remove_css_class("fs-fade");
+                    }
+                });
+            }
+
+            if hide_chrome {
+                ui_c.watch_root.set_margin_top(0);
+                ui_c.watch_root.set_margin_bottom(0);
+                ui_c.watch_root.set_margin_start(0);
+                ui_c.watch_root.set_margin_end(0);
+                ui_c.fullscreen_btn.set_icon_name("view-restore-symbolic");
+            } else {
+                ui_c.watch_root.set_margin_top(22);
+                ui_c.watch_root.set_margin_bottom(22);
+                ui_c.watch_root.set_margin_start(28);
+                ui_c.watch_root.set_margin_end(28);
+                ui_c.fullscreen_btn.set_icon_name("view-fullscreen-symbolic");
+
+                if !is_fs && should_maximize && !win.is_maximized() {
+                    win.maximize();
+                }
+            }
+        });
+    }
+
+    // Reflow grid langsung saat Maximize / Unmaximize
+    {
+        let ui_c = ui.clone();
+        let st_c = state.clone();
+        window.connect_maximized_notify(move |win| {
+            let w = win.width();
+            if w > 100 {
+                st_c.borrow_mut().last_win_width = w;
+                apply_responsive_grid(&ui_c, &st_c, w);
+            }
+        });
+    }
+
+    // Smooth render ulang saat Restore dari Minimize
+    {
+        let ui_c = ui.clone();
+        let st_c = state.clone();
+        window.connect_is_active_notify(move |win| {
+            if win.is_active() {
+                ui_c.player.gl_area.queue_render();
+                if st_c.borrow().config.enable_animations {
+                    ui_c.content_stack.add_css_class("window-restore-fade");
+                    let stack_weak = ui_c.content_stack.downgrade();
+                    glib::timeout_add_local_once(std::time::Duration::from_millis(200), move || {
+                        if let Some(s) = stack_weak.upgrade() {
+                            s.remove_css_class("window-restore-fade");
+                        }
+                    });
+                }
+            }
         });
     }
 
@@ -1338,12 +1454,12 @@ pub fn build_ui(app: &gtk4::Application) {
                     st.tick_counter = st.tick_counter.wrapping_add(1);
                     if !ui_c.player.is_paused() {
                         st.controls_idle_ticks = st.controls_idle_ticks.saturating_add(1);
-                        if st.controls_idle_ticks >= 10 {
-                            ui_c.player_controls.set_visible(false);
+                       if st.controls_idle_ticks >= 10 {
+                            ui_c.controls_revealer.set_reveal_child(false);
                         }
                     } else {
                         st.controls_idle_ticks = 0;
-                        ui_c.player_controls.set_visible(true);
+                        ui_c.controls_revealer.set_reveal_child(true);
                     }
                     st.tick_counter % 12 == 0
                 };
@@ -2139,7 +2255,7 @@ fn start_video(
     };
 
     if let Some((folder_name, video)) = info {
-        ui.player_controls.set_visible(true);
+        ui.controls_revealer.set_reveal_child(true);
         ui.player_title_label.set_text(&video.title);
         ui.player_meta_label
             .set_text(&format!("{}  •  {}", folder_name, format_file_size(video.size_bytes)));
@@ -2182,47 +2298,12 @@ fn exit_player(ui: &Rc<UiRefs>, state: &Rc<RefCell<AppState>>) {
 }
 
 fn toggle_fullscreen(ui: &Rc<UiRefs>, state: &Rc<RefCell<AppState>>) {
-    let next = !state.borrow().is_fullscreen;
-    if next {
-        let was_max = ui.window.is_maximized();
-        {
-            let mut st = state.borrow_mut();
-            st.is_fullscreen = true;
-            st.was_maximized_before_fs = was_max;
-        }
-        ui.header_bar.set_visible(false);
-        ui.watch_sidebar.set_visible(false);
-        ui.watch_info_bar.set_visible(false);
-        ui.watch_root.set_margin_top(0);
-        ui.watch_root.set_margin_bottom(0);
-        ui.watch_root.set_margin_start(0);
-        ui.watch_root.set_margin_end(0);
-        ui.player_aspect.set_ratio(16.0 / 9.0);
-        ui.fullscreen_btn.set_icon_name("view-restore-symbolic");
+    let is_fs = ui.window.is_fullscreen();
+    if !is_fs {
+        state.borrow_mut().was_maximized_before_fs = ui.window.is_maximized();
         ui.window.fullscreen();
     } else {
-        let should_maximize = {
-            let mut st = state.borrow_mut();
-            st.is_fullscreen = false;
-            st.was_maximized_before_fs
-        };
-        ui.header_bar.set_visible(true);
-        ui.watch_sidebar.set_visible(true);
-        ui.watch_info_bar.set_visible(true);
-        ui.watch_root.set_margin_top(22);
-        ui.watch_root.set_margin_bottom(22);
-        ui.watch_root.set_margin_start(28);
-        ui.watch_root.set_margin_end(28);
-        ui.fullscreen_btn.set_icon_name("view-fullscreen-symbolic");
         ui.window.unfullscreen();
-        if should_maximize {
-            let win_weak = ui.window.downgrade();
-            glib::timeout_add_local_once(std::time::Duration::from_millis(60), move || {
-                if let Some(w) = win_weak.upgrade() {
-                    w.maximize();
-                }
-            });
-        }
     }
 }
 

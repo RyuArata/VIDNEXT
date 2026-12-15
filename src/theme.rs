@@ -377,6 +377,12 @@ switch:checked {
     background-color: #050507;
     border-radius: 16px;
     border: 1px solid #261B20;
+    opacity: 1;
+    transition: opacity 220ms ease-out;
+}
+
+.player-stage.fs-fade {
+    opacity: 0.25;
 }
 
 .player-controls {
